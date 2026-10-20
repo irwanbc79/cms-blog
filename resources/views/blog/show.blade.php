@@ -375,15 +375,16 @@ document.addEventListener('scroll',function(){
 {{-- Comments Section --}}
 <section class="max-w-4xl mx-auto px-4 sm:px-6 lg:px-8 py-12 mt-4">
 
-    {{-- Success flash message --}}
-    @if(session('comment_success'))
-    <div class="mb-8 p-4 bg-teal-pale border border-teal/20 rounded-2xl flex items-start gap-3">
+    {{-- Konfirmasi kirim komentar.
+         Halaman ini di-cache CDN tanpa session, jadi flash message tidak bisa
+         dipakai: storeComment() mengarahkan ke #komentar-terkirim dan banner
+         ini dinyalakan oleh script di bawah form. --}}
+    <div id="comment-success" style="display:none" class="mb-8 p-4 bg-teal-pale border border-teal/20 rounded-2xl items-start gap-3">
         <svg class="w-5 h-5 text-teal shrink-0 mt-0.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
             <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>
         </svg>
-        <p class="text-sm text-teal-dark font-medium">{{ session('comment_success') }}</p>
+        <p class="text-sm text-teal-dark font-medium">Komentar Anda telah dikirim dan menunggu moderasi.</p>
     </div>
-    @endif
 
     {{-- Comments Count + List --}}
     @php $approvedComments = $article->approvedComments; @endphp
@@ -425,7 +426,8 @@ document.addEventListener('scroll',function(){
         <p class="text-xs text-gray-400 mb-6">Komentar Anda akan ditampilkan setelah ditinjau moderator.</p>
 
         <form action="{{ route('blog.comments.store', $article->slug) }}" method="POST" class="space-y-4" id="comment-form">
-            @csrf
+            {{-- Token CSRF diambil via /blog/csrf-token karena halaman ini di-cache CDN tanpa session --}}
+            <input type="hidden" name="_token" id="comment-token" value="">
             <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                     <label for="comment-name" class="block text-xs font-bold text-teal-deep mb-1.5 uppercase tracking-wider">Nama *</label>
@@ -463,6 +465,50 @@ document.addEventListener('scroll',function(){
             </div>
         </form>
     </div>
+
+    <script>
+        (function () {
+            // Banner konfirmasi (halaman di-cache CDN, jadi tanpa flash session).
+            var banner = document.getElementById('comment-success');
+            if (banner && window.location.hash === '#komentar-terkirim') {
+                banner.style.display = 'flex';
+            }
+
+            // Token CSRF diambil terpisah supaya HTML tetap bisa di-cache CDN.
+            var form = document.getElementById('comment-form');
+            var tokenInput = document.getElementById('comment-token');
+            if (!form || !tokenInput) return;
+
+            var endpoint = @json(url('/blog/csrf-token'));
+
+            function loadToken() {
+                return fetch(endpoint, { credentials: 'same-origin', headers: { 'Accept': 'application/json' } })
+                    .then(function (res) { return res.ok ? res.json() : null; })
+                    .then(function (data) {
+                        if (data && data.token) {
+                            tokenInput.value = data.token;
+                            return true;
+                        }
+                        return false;
+                    })
+                    .catch(function () { return false; });
+            }
+
+            loadToken();
+
+            form.addEventListener('submit', function (event) {
+                if (tokenInput.value) return;
+                event.preventDefault();
+                loadToken().then(function (ready) {
+                    if (ready) {
+                        form.submit();
+                    } else {
+                        window.alert('Gagal menyiapkan keamanan form. Silakan muat ulang halaman lalu kirim ulang komentar.');
+                    }
+                });
+            });
+        })();
+    </script>
 </section>
 
 {{-- Related Articles --}}

@@ -6,8 +6,10 @@ use App\Models\Article;
 use App\Models\Site;
 use App\Services\AutoTagService;
 use App\Services\SiteResolver;
+use Illuminate\Http\JsonResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Str;
+use Illuminate\Support\ViewErrorBag;
 
 class BlogController extends Controller
 {
@@ -164,11 +166,15 @@ class BlogController extends Controller
         $adInjector = new \App\Services\Ads\AdInjector();
         $articleBodyHtml = $adInjector->injectArticleAds($article->content_html, $adService);
 
-        return response()->view('blog.show', compact(
+        // Bag $errors di-pass manual: route ini tidak lagi memakai
+        // ShareErrorsFromSession (supaya HTML-nya bisa di-cache CDN), sementara
+        // view memakai directive @error. Bag kosong = tidak ada error dirender;
+        // validasi form komentar sudah ditangani atribut HTML5 di view.
+        return response()->view('blog.show', array_merge(compact(
             'site', 'article', 'toc', 'relatedArticles',
             'prevArticle', 'nextArticle', 'breadcrumbs', 'seo',
             'adService', 'articleBodyHtml'
-        ))->header('Cache-Control', 'public, max-age=300, s-maxage=600');
+        ), ['errors' => new ViewErrorBag]))->header('Cache-Control', 'public, max-age=300, s-maxage=600');
     }
 
     private function sameSiteCanonicalRedirect(Article $article, Site $site)
@@ -262,7 +268,23 @@ class BlogController extends Controller
             'is_approved' => false,
         ]);
 
-        return redirect()->back()->with('comment_success', 'Komentar Anda telah dikirim dan menunggu moderasi.');
+        // Halaman artikel di-cache CDN tanpa session, jadi flash message tidak
+        // bisa diandalkan. Konfirmasi dikirim lewat hash URL dan ditampilkan
+        // oleh script di blog/show.blade.php.
+        return redirect()->to(route('blog.show', $article->slug).'#komentar-terkirim');
+    }
+
+    /**
+     * Token CSRF segar untuk form komentar pada halaman artikel.
+     *
+     * Halaman artikel melepas session supaya bisa di-cache CDN, sehingga token
+     * di dalam HTML tidak bisa diandalkan. Form mengambil token dari endpoint
+     * ini (session penuh, tanpa cache) sebelum dikirim.
+     */
+    public function csrfToken(): JsonResponse
+    {
+        return response()->json(['token' => csrf_token()])
+            ->header('Cache-Control', 'no-store, max-age=0');
     }
 
     /**
