@@ -32,8 +32,13 @@
     @php
         $adService = new \App\Services\Ads\AdService($site);
         $adsensePublisherId = $adService->publisherId();
+        // Policy Guard: Cegah skrip AdSense di halaman tanpa konten penayang (search 0 hasil, kategori kosong, atau halaman legal)
+        $isAdAllowed = $adsensePublisherId && empty($disableAds);
+        if (isset($articles) && method_exists($articles, 'isEmpty') && $articles->isEmpty()) {
+            $isAdAllowed = false;
+        }
     @endphp
-    @if($adsensePublisherId)
+    @if($isAdAllowed)
     <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
     <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ $adsensePublisherId }}"

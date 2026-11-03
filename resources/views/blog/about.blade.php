@@ -1,4 +1,4 @@
-@extends('blog.layouts.blog', ['site' => $site, 'seo' => $seo])
+@extends('blog.layouts.blog', ['site' => $site, 'seo' => $seo, 'disableAds' => true])
 
 @section('title', $seo['title'])
 @section('description', $seo['description'])
