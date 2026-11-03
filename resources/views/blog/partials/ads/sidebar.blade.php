@@ -1,5 +1,5 @@
 @if(!empty($publisherId) && !empty($slot))
-<div class="ad-container ad-sidebar {{ $class ?? '' }}" style="min-height: 600px; width: 300px; max-width: 100%;">
+<div class="ad-container ad-sidebar {{ $class ?? '' }}" style="min-height: 250px; width: 300px; max-width: 100%; contain: layout style;">
     <div class="text-[10px] text-gray-400/80 uppercase tracking-widest text-center mb-1 font-mono">Iklan</div>
     <ins class="adsbygoogle"
          style="display:block; width: 300px; height: 600px;"

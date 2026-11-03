@@ -138,17 +138,9 @@ document.addEventListener('scroll',function(){
     </ol>
 </nav>
 
-{{-- Display Ad — Above Article --}}
 @php
     $adSvc = $adService ?? new \App\Services\Ads\AdService($site);
 @endphp
-@include('blog.partials.ads.display', [
-    'publisherId' => $adSvc->publisherId(),
-    'slot'        => $adSvc->slot('display_top'),
-    'class'       => 'max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 pt-6',
-    'lazy'        => false,
-    'minHeight'   => '280px'
-])
 
 {{-- Main Article & Desktop Sidebar Layout --}}
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
@@ -333,7 +325,7 @@ document.addEventListener('scroll',function(){
 
     {{-- Desktop Sticky Sidebar (300px) --}}
     <aside class="hidden lg:block lg:w-[320px] shrink-0">
-        <div class="sticky top-24 space-y-6">
+        <div class="sticky top-5 space-y-6">
             @if($adSvc->hasSlot('sidebar'))
             <div class="p-3 bg-gray-50/80 rounded-2xl border border-gray-100 flex flex-col items-center">
                 @include('blog.partials.ads.sidebar', [

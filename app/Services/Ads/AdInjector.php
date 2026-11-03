@@ -54,9 +54,9 @@ class AdInjector
 
         $wordCount = str_word_count(strip_tags($contentHtml));
 
-        // In-Article Slot 1: Inject after paragraph 2 (or 3 if article has >= 5 paragraphs)
+        // In-Article Slot 1 (Above the Fold): Inject after paragraph 2 (not immediately under title)
         if ($ads->hasSlot('in_article_1')) {
-            $targetP1 = ($paragraphCount >= 5) ? 3 : 2;
+            $targetP1 = 2;
             $adHtml1 = view('blog.partials.ads.in-article', [
                 'publisherId' => $ads->publisherId(),
                 'slot'        => $ads->slot('in_article_1'),
@@ -67,10 +67,10 @@ class AdInjector
             $contentHtml = $this->injectAfterParagraph($contentHtml, $adHtml1, $targetP1);
         }
 
-        // In-Article Slot 2: Only for long articles (> 800 words and >= 7 paragraphs)
+        // In-Article Slot 2 (Mid-Content): For medium/long articles (>= 6 paragraphs)
         $slot2 = $ads->slot('in_article_2') ?? $ads->slot('in_article_1');
-        if ($slot2 && $wordCount >= 800 && $paragraphCount >= 7) {
-            $targetP2 = 6;
+        if ($slot2 && $paragraphCount >= 6) {
+            $targetP2 = 5;
             $adHtml2 = view('blog.partials.ads.in-article', [
                 'publisherId' => $ads->publisherId(),
                 'slot'        => $slot2,

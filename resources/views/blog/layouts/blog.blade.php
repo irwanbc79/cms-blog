@@ -37,7 +37,7 @@
     <link rel="preconnect" href="https://pagead2.googlesyndication.com" crossorigin>
     <link rel="dns-prefetch" href="https://pagead2.googlesyndication.com">
     <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client={{ $adsensePublisherId }}"
-            crossorigin="anonymous"></script>
+            crossorigin="anonymous" data-cfasync="false"></script>
     <style>
         ins.adsbygoogle[data-ad-status="unfilled"] {
             display: none !important;

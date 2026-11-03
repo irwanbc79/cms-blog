@@ -11,20 +11,19 @@ class AdService
 
     public function __construct(protected ?Site $site = null)
     {
-        if ($this->site) {
-            $rawPub = $this->site->getAdsensePublisher() ?? config('services.google.adsense_publisher_id');
-            $this->publisherId = $this->normalizePublisherId($rawPub);
+        $rawPub = $this->site?->getAdsensePublisher() ?: config('services.google.adsense_publisher_id', 'ca-pub-5616961797801657');
+        $this->publisherId = $this->normalizePublisherId($rawPub);
 
-            $this->slots = [
-                'display_top'    => $this->site->getAdSlot('display_top'),
-                'in_article_1'   => $this->site->getAdSlot('in_article_1') ?? $this->site->getAdSlot('in_article'),
-                'in_article_2'   => $this->site->getAdSlot('in_article_2'),
-                'display_bottom' => $this->site->getAdSlot('display_bottom'),
-                'multiplex'      => $this->site->getAdSlot('multiplex'),
-                'sidebar'        => $this->site->getAdSlot('sidebar_sticky') ?? $this->site->getAdSlot('sidebar'),
-                'in_feed'        => $this->site->getAdSlot('in_feed'),
-            ];
-        }
+        $defaultSlot = config('services.google.adsense_slot_id', '4457701474');
+        $this->slots = [
+            'display_top'    => $this->site?->getAdSlot('display_top') ?: $defaultSlot,
+            'in_article_1'   => $this->site?->getAdSlot('in_article_1') ?: ($this->site?->getAdSlot('in_article') ?: config('services.google.adsense_article_slot', '8299147673')),
+            'in_article_2'   => $this->site?->getAdSlot('in_article_2') ?: config('services.google.adsense_article_slot', '8299147673'),
+            'display_bottom' => $this->site?->getAdSlot('display_bottom') ?: '1448394751',
+            'multiplex'      => $this->site?->getAdSlot('multiplex'),
+            'sidebar'        => $this->site?->getAdSlot('sidebar_sticky') ?: ($this->site?->getAdSlot('sidebar') ?: $defaultSlot),
+            'in_feed'        => $this->site?->getAdSlot('in_feed') ?: $defaultSlot,
+        ];
     }
 
     public function enabled(): bool

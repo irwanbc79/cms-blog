@@ -1,5 +1,5 @@
 @if(!empty($publisherId) && !empty($slot))
-<div class="ad-container ad-display {{ $class ?? '' }}" style="min-height: {{ $minHeight ?? '280px' }};">
+<div class="ad-container ad-display {{ $class ?? '' }}" style="min-height: {{ $minHeight ?? '280px' }}; contain: layout style;">
     <div class="text-[10px] text-gray-400/80 uppercase tracking-widest text-center mb-1 font-mono">Iklan</div>
     <ins class="adsbygoogle"
          style="display:block"
