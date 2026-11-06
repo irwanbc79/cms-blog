@@ -1,16 +1,38 @@
 @if(!empty($publisherId) && !empty($slot))
-    <div class="ad-container ad-sidebar {{ $class ?? '' }}"
+    <style>
+    .ad-slot-sidebar-desktop { display: none !important; }
+    @media (min-width: 1024px) {
+        .ad-slot-sidebar-desktop { display: block !important; }
+    }
+    </style>
+    <div class="ad-container ad-sidebar ad-slot-sidebar-desktop {{ $class ?? '' }}"
         style="min-height: 250px; width: 300px; max-width: 100%; contain: layout style;">
         <div class="text-[10px] text-gray-400/80 uppercase tracking-widest text-center mb-1 font-mono">Iklan</div>
-        <ins class="adsbygoogle" style="display:block; width: 300px; height: 600px;" data-ad-client="{{ $publisherId }}"
+        <ins class="adsbygoogle ad-slot-sidebar-desktop" style="display:block; width: 300px; height: 600px;" data-ad-client="{{ $publisherId }}"
             data-ad-slot="{{ $slot }}" data-ad-format="auto" data-full-width-responsive="false" @if(!empty($lazy))
             data-ad-lazy="true" @endif></ins>
         @if(empty($lazy))
-            {{-- Pola Resmi Google: Cegah ad request tersembunyi pada viewport ponsel (< 1024px) --}}
+            {{-- Pola Resmi Google: CSS media query display:none pada <ins> + JS idempotent guard (cegah double-push & dukung resize/rotasi) --}}
             <script>
-            if (window.innerWidth >= 1024) {
-                (adsbygoogle = window.adsbygoogle || []).push({});
-            }
+            (function() {
+                var sidebarAdInitialized = false;
+                function tryInitSidebarAd() {
+                    if (sidebarAdInitialized) return;
+                    if (window.innerWidth >= 1024) {
+                        sidebarAdInitialized = true;
+                        try {
+                            (adsbygoogle = window.adsbygoogle || []).push({});
+                        } catch (e) {}
+                    }
+                }
+                if (document.readyState === 'loading') {
+                    document.addEventListener('DOMContentLoaded', tryInitSidebarAd);
+                } else {
+                    tryInitSidebarAd();
+                }
+                window.addEventListener('resize', tryInitSidebarAd, { passive: true });
+                window.addEventListener('orientationchange', tryInitSidebarAd, { passive: true });
+            })();
             </script>
         @endif
     </div>
