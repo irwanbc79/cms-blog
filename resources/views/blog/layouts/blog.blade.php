@@ -531,7 +531,7 @@
     </script>
 
     {{-- AdSense Lazy Loading via IntersectionObserver --}}
-    @if($adService->enabled())
+    @if($isAdAllowed && $adService->enabled())
     <script>
         (function() {
             function initLazyAds() {
