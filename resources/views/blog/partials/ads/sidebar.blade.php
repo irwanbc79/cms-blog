@@ -19,10 +19,13 @@
                 function tryInitSidebarAd() {
                     if (sidebarAdInitialized) return;
                     if (window.innerWidth >= 1024) {
-                        sidebarAdInitialized = true;
                         try {
                             (adsbygoogle = window.adsbygoogle || []).push({});
-                        } catch (e) {}
+                            sidebarAdInitialized = true;
+                            window.__gmaSidebarAdInits = (window.__gmaSidebarAdInits || 0) + 1;
+                        } catch (e) {
+                            console.warn('[AdSense Sidebar Init Error]', e);
+                        }
                     }
                 }
                 if (document.readyState === 'loading') {
