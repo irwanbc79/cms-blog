@@ -339,8 +339,8 @@ return [
 </div>
 
 <div style="margin:2rem 0;padding:1.25rem;background:#f9fafb;border-left:4px solid #0284c7;border-radius:.5rem;font-size:.875rem;color:#4b5563;">
-<p style="margin:0 0 .5rem;font-weight:700;color:#111827;">Penafian Editorial &amp; Tanggung Jawab Penulisan</p>
-<p style="margin:0;">Artikel ini disusun dan ditelaah oleh <strong>Tim Redaksi Mora Bangun Solutions</strong>, berfokus pada panduan praktis digitalisasi proses bisnis, implementasi sistem enterprise, serta tata kelola kepatuhan operasional di Indonesia.</p>
+<p style="margin:0 0 .5rem;font-weight:700;color:#111827;">Informasi Publikasi</p>
+<p style="margin:0;">Artikel ini diterbitkan oleh <strong>Mora Bangun Solutions</strong> sebagai materi panduan terkait implementasi sistem enterprise, migrasi pembukuan, serta kepatuhan tata kelola bisnis di Indonesia.</p>
 </div>
 HTML
     ],
