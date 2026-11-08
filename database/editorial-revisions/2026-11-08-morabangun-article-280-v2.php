@@ -11,7 +11,7 @@ return [
         'editorial_status' => 'needs_revision',
         'content_sha256' => 'e8e69d63b06c27e37a42d2f2cae4cfaaddb13495ab4bcff5ea1c6f430ed9f5b4',
     ],
-    'review_notes' => 'Editorial corrections applied on 2026-11-08: (1) Corrected statutory document retention period from 5 years to 10 years pursuant to Article 28 paragraph (11) UU KUP and Article 11 paragraph (1) PP 50/2022; (2) Corrected inventory standard reference to PSAK 202 (formerly PSAK 14) and SAK EP; (3) Reframed distributor case study explicitly as a hypothetical operational simulation model with clear methodological boundaries; (4) Aligned author byline strictly with verified developer profile of Irwan (Bismillah Digital Solutions / Mora Bangun Solutions) removing unverified claims.',
+    'review_notes' => 'Editorial corrections applied on 2026-11-08: (1) Corrected statutory document retention period from 5 years to 10 years pursuant to Article 28 paragraph (11) UU KUP and Article 11 paragraph (1) PP 50/2022; (2) Corrected inventory standard reference to PSAK 202 (formerly PSAK 14) and SAK EP; (3) Reframed distributor case study explicitly as a hypothetical operational simulation model with clear methodological boundaries; (4) Standardized author attribution to institutional editorial team (Tim Redaksi Mora Bangun Solutions).',
     'changes' => [
         'title' => 'Migrasi Akuntansi dari Excel ke ERP: Tahapan Cut-Off, Standar COA SAK, dan Rekonsiliasi Parallel Run',
         'focus_keyword' => 'migrasi akuntansi excel ke erp',
@@ -340,9 +340,9 @@ return [
 
 <div style="margin:2rem 0;padding:1.25rem;background:#f9fafb;border-left:4px solid #0284c7;border-radius:.5rem;font-size:.875rem;color:#4b5563;">
 <p style="margin:0 0 .5rem;font-weight:700;color:#111827;">Penafian Editorial &amp; Tanggung Jawab Penulisan</p>
-<p style="margin:0 0 .5rem;">Artikel ini disusun oleh <strong>Irwan</strong> (Bismillah Digital Solutions / Mora Bangun Solutions), praktisi pengembang perangkat lunak dengan spesialisasi digitalisasi operasional bisnis, sistem ERP, corporate portal, serta kepatuhan kepabeanan dan logistik di Indonesia.</p>
-<p style="margin:0;">Materi panduan ditinjau secara berkala untuk memastikan keselarasan dengan pembaruan peraturan perundang-undangan perpajakan serta Standar Akuntansi Keuangan (SAK) Indonesia. Terakhir diperiksa dan dimutakhirkan: <strong>8 November 2026</strong>.</p>
+<p style="margin:0;">Artikel ini disusun dan ditelaah oleh <strong>Tim Redaksi Mora Bangun Solutions</strong>, berfokus pada panduan praktis digitalisasi proses bisnis, implementasi sistem enterprise, serta tata kelola kepatuhan operasional di Indonesia.</p>
 </div>
 HTML
     ],
 ];
+

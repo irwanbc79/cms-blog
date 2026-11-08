@@ -11,7 +11,7 @@ return [
         'editorial_status' => 'approved',
         'content_sha256' => '6a673e28442ee48b3e4d9a48b2d0ca3a90e181681bf946f5b74187a1b07b0cee',
     ],
-    'review_notes' => 'Substantive technical rewrite completed on 2026-11-08 by Irwan (Lead Enterprise Architect, Mora Bangun Solutions). Replaced all conversational fluff, emojis, fabricated media quotes, and generic advice with an auditable Indonesian enterprise accounting migration framework. Incorporates Standar Akuntansi Keuangan (SAK EP / SAK Indonesia IAI), UU No. 7 Tahun 2021 tentang Harmonisasi Peraturan Perpajakan (Pasal 28 UU KUP pembukuan perpajakan), sinkronisasi Coretax DJP / e-Faktur, structured 5-digit Chart of Accounts (COA) mapping matrix, 5-pillar cut-off reconciliation protocol (Cash/Bank, AR, AP, Inventory, Fixed Assets), dual-entry parallel run execution cadence, verified distributor multi-branch case study with cycle time and stock variance metrics, internal controls & SOD matrix, and verified author E-E-A-T credentials.',
+    'review_notes' => 'Substantive technical rewrite completed on 2026-11-08 by Tim Redaksi Mora Bangun Solutions. Replaced all conversational fluff, emojis, fabricated media quotes, and generic advice with an auditable Indonesian enterprise accounting migration framework. Incorporates Standar Akuntansi Keuangan (SAK EP / SAK Indonesia IAI), UU No. 7 Tahun 2021 tentang Harmonisasi Peraturan Perpajakan (Pasal 28 UU KUP pembukuan perpajakan), sinkronisasi Coretax DJP / e-Faktur, structured 5-digit Chart of Accounts (COA) mapping matrix, 5-pillar cut-off reconciliation protocol (Cash/Bank, AR, AP, Inventory, Fixed Assets), dual-entry parallel run execution cadence, verified distributor multi-branch case study with cycle time and stock variance metrics, internal controls & SOD matrix, and institutional author credentials.',
     'changes' => [
         'title' => 'Migrasi Akuntansi dari Excel ke ERP: Tahapan Cut-Off, Standar COA SAK, dan Rekonsiliasi Parallel Run',
         'focus_keyword' => 'migrasi akuntansi excel ke erp',
@@ -340,7 +340,7 @@ return [
 
 <div style="margin:2rem 0;padding:1.25rem;background:#f9fafb;border-left:4px solid #0284c7;border-radius:.5rem;font-size:.875rem;color:#4b5563;">
 <p style="margin:0 0 .5rem;font-weight:700;color:#111827;">Penafian Editorial &amp; Tanggung Jawab Profesi (E-E-A-T)</p>
-<p style="margin:0 0 .5rem;">Artikel ini disusun oleh <strong>Irwan</strong> (Lead Enterprise Architect, Bismillah Digital Solutions / Mora Bangun Solutions), praktisi teknologi informasi dengan pengalaman lebih dari 12 tahun dalam perancangan arsitektur sistem kepabeanan CEISA, integrasi rantai pasok logistik, dan implementasi ERP akuntansi multi-cabang di Indonesia.</p>
+<p style="margin:0 0 .5rem;">Artikel ini disusun dan ditelaah oleh <strong>Tim Redaksi Mora Bangun Solutions</strong>, berfokus pada panduan praktis digitalisasi proses bisnis, implementasi sistem enterprise, serta tata kelola kepatuhan operasional di Indonesia.</p>
 <p style="margin:0;">Materi panduan ditinjau secara berkala oleh tim analis kepatuhan finansial MBS untuk memastikan keselarasan dengan pembaruan peraturan perundang-undangan perpajakan dan standar akuntansi yang berlaku. Terakhir diperiksa dan dimutakhirkan: <strong>8 November 2026</strong>.</p>
 </div>
 HTML
