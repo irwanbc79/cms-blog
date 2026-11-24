@@ -71,7 +71,9 @@ Route::prefix('blog')->group(function () use ($anonymousPage) {
     // Route ini SENGAJA tanpa $anonymousPage supaya tetap punya session.
     Route::get('/csrf-token', [BlogController::class, 'csrfToken'])->name('blog.csrf-token');
     $anonymousPage(Route::get('/{slug}', [BlogController::class, 'show']))->name('blog.show');
-    Route::post('/{slug}/comments', [BlogController::class, 'storeComment'])->name('blog.comments.store');
+    Route::post('/{slug}/comments', [BlogController::class, 'storeComment'])
+        ->middleware('throttle:5,1')
+        ->name('blog.comments.store');
 });
 
 // Sitemap & RSS Feed (root level for CMS)

@@ -11,96 +11,89 @@
 @endphp
 <meta name="keywords" content="{{ $keywords }}">
 @if($article->schema_faq && count($article->schema_faq) > 0)
-<script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "FAQPage",
-    "mainEntity": [
-        @foreach($article->schema_faq as $index => $faq)
-        {
-            "@@type": "Question",
-            "name": {{ json_encode($faq['question'] ?? $faq['q'] ?? '') }},
-            "acceptedAnswer": {
-                "@@type": "Answer",
-                "text": {{ json_encode($faq['answer'] ?? $faq['a'] ?? '') }}
-            }
-        }{{ !$loop->last ? ',' : '' }}
-        @endforeach
-    ]
-}
-</script>
+@php
+    $faqSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'FAQPage',
+        'mainEntity' => collect($article->schema_faq)->map(fn ($faq) => [
+            '@type' => 'Question',
+            'name' => (string) ($faq['question'] ?? $faq['q'] ?? ''),
+            'acceptedAnswer' => [
+                '@type' => 'Answer',
+                'text' => (string) ($faq['answer'] ?? $faq['a'] ?? ''),
+            ],
+        ])->values()->all(),
+    ];
+@endphp
+<script type="application/ld+json">{!! json_encode($faqSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 @endif
 @endpush
 
 @push('schema')
+@php
+    $breadcrumbItems = [
+        ['@type' => 'ListItem', 'position' => 1, 'name' => 'Blog', 'item' => url('/blog')],
+    ];
+    if (! empty($breadcrumbs[1]['url'])) {
+        $breadcrumbItems[] = [
+            '@type' => 'ListItem',
+            'position' => 2,
+            'name' => (string) $breadcrumbs[1]['label'],
+            'item' => (string) $breadcrumbs[1]['url'],
+        ];
+    }
+    $breadcrumbItems[] = [
+        '@type' => 'ListItem',
+        'position' => count($breadcrumbItems) + 1,
+        'name' => (string) $article->title,
+        'item' => url('/blog/' . $article->slug),
+    ];
+    $breadcrumbSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'BreadcrumbList',
+        'itemListElement' => $breadcrumbItems,
+    ];
+
+    $publisherSchema = [
+        '@type' => 'Organization',
+        'name' => (string) $site->company_name,
+    ];
+    if ($site->logo_url) {
+        $publisherSchema['logo'] = ['@type' => 'ImageObject', 'url' => (string) $site->logo_url];
+    }
+
+    $articleSchema = [
+        '@context' => 'https://schema.org',
+        '@type' => 'Article',
+        'headline' => (string) $article->title,
+        'description' => (string) $seo['description'],
+        'author' => [
+            '@type' => 'Organization',
+            'name' => (string) ($seo['author'] ?? $site->company_name),
+        ],
+        'publisher' => $publisherSchema,
+        'datePublished' => $seo['published_time'],
+        'dateModified' => $seo['modified_time'],
+        'mainEntityOfPage' => [
+            '@type' => 'WebPage',
+            '@id' => (string) $seo['canonical'],
+        ],
+    ];
+    if ($article->featured_image_url) {
+        $articleSchema['image'] = (string) $article->featured_image_url;
+    }
+    if (! empty($article->tags)) {
+        $articleSchema['keywords'] = is_array($article->tags) ? implode(', ', $article->tags) : (string) $article->tags;
+    }
+    if ($article->word_count) {
+        $articleSchema['wordCount'] = (int) $article->word_count;
+    }
+@endphp
 {{-- BreadcrumbList Schema --}}
-<script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "BreadcrumbList",
-    "itemListElement": [
-        {
-            "@@type": "ListItem",
-            "position": 1,
-            "name": "Blog",
-            "item": "{{ url('/blog') }}"
-        }
-        @if($breadcrumbs[1]['url'])
-        ,{
-            "@@type": "ListItem",
-            "position": 2,
-            "name": "{{ $breadcrumbs[1]['label'] }}",
-            "item": "{{ $breadcrumbs[1]['url'] }}"
-        }
-        @endif
-        ,{
-            "@@type": "ListItem",
-            "position": {{ $breadcrumbs[1]['url'] ? 3 : 2 }},
-            "name": "{{ $article->title }}",
-            "item": "{{ url('/blog/' . $article->slug) }}"
-        }
-    ]
-}
-</script>
+<script type="application/ld+json">{!! json_encode($breadcrumbSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 
 {{-- Article Schema --}}
-<script type="application/ld+json">
-{
-    "@@context": "https://schema.org",
-    "@@type": "Article",
-    "headline": {{ json_encode($article->title) }},
-    "description": {{ json_encode($seo['description']) }},
-    @if($article->featured_image_url)
-    "image": "{{ $article->featured_image_url }}",
-    @endif
-    "author": {
-        "@@type": "Organization",
-        "name": {{ json_encode($seo['author'] ?? $site->company_name) }}
-    },
-    "publisher": {
-        "@@type": "Organization",
-        "name": {{ json_encode($site->company_name) }}
-        @if($site->logo_url)
-        ,"logo": {
-            "@@type": "ImageObject",
-            "url": "{{ $site->logo_url }}"
-        }
-        @endif
-    },
-    "datePublished": "{{ $seo['published_time'] }}",
-    "dateModified": "{{ $seo['modified_time'] }}",
-    "mainEntityOfPage": {
-        "@@type": "WebPage",
-        "@@id": "{{ $seo['canonical'] }}"
-    }
-    @if(!empty($article->tags))
-    ,"keywords": {{ json_encode(is_array($article->tags) ? implode(', ', $article->tags) : $article->tags) }}
-    @endif
-    @if($article->word_count)
-    ,"wordCount": "{{ $article->word_count }}"
-    @endif
-}
-</script>
+<script type="application/ld+json">{!! json_encode($articleSchema, JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) !!}</script>
 @endpush
 
 @section('content')
@@ -318,6 +311,7 @@ document.addEventListener('scroll',function(){
         <a href="{{ url('/blog/' . $nextArticle->slug) }}"
            class="group p-5 rounded-2xl border border-teal/10 hover:border-teal/20 hover:bg-teal-pale/20 transition-all text-right md:col-start-2">
             <span class="text-xs text-teal/65 font-bold uppercase tracking-wider">Artikel Selanjutnya →</span>
+            <p class="mt-1 font-bold text-teal-deep group-hover:text-teal transition-colors font-serif">{{ $nextArticle->title }}</p>
         </a>
         @endif
     </nav>
@@ -396,11 +390,11 @@ document.addEventListener('scroll',function(){
                         {{ strtoupper(substr($comment->name, 0, 1)) }}
                     </div>
                     <div>
-                        <p class="font-bold text-teal-deep text-sm">{{ e($comment->name) }}</p>
+                        <p class="font-bold text-teal-deep text-sm">{{ $comment->name }}</p>
                         <p class="text-xs text-gray-400">{{ $comment->created_at->isoFormat('D MMM YYYY, HH:mm') }}</p>
                     </div>
                 </div>
-                <p class="text-gray-700 text-sm leading-relaxed">{{ e($comment->content) }}</p>
+                <p class="text-gray-700 text-sm leading-relaxed">{{ $comment->content }}</p>
             </div>
             @endforeach
         </div>

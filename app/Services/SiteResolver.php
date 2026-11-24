@@ -18,11 +18,14 @@ class SiteResolver
             return $this->cachedSite;
         }
 
-        $host = request()->getHost();
+        $host = $this->normalizeHost(request()->getHost());
 
         $site = Cache::remember("site_domain_{$host}", 3600, function () use ($host) {
             return Site::where('is_active', true)
-                ->where('domain', $host)
+                ->where(function ($query) use ($host) {
+                    $query->where('domain', $host)
+                        ->orWhere('domain', 'www.'.$host);
+                })
                 ->first();
         });
 
@@ -66,6 +69,13 @@ class SiteResolver
      */
     public function forget(string $host): void
     {
-        Cache::forget("site_domain_{$host}");
+        $normalized = $this->normalizeHost($host);
+        Cache::forget("site_domain_{$normalized}");
+        Cache::forget("site_domain_www.{$normalized}");
+    }
+
+    protected function normalizeHost(string $host): string
+    {
+        return preg_replace('/^www\./i', '', mb_strtolower(trim($host)));
     }
 }

@@ -35,10 +35,12 @@ class AdminArticleController extends Controller
         }
 
         if ($request->filled('search')) {
-            $query->where('title', 'like', '%' . $request->query('search') . '%');
+            $search = substr(trim((string) $request->query('search')), 0, 100);
+            $escaped = str_replace(['\\', '%', '_'], ['\\\\', '\\%', '\\_'], $search);
+            $query->where('title', 'like', "%{$escaped}%");
         }
 
-        $limit = min((int) $request->query('limit', 20), 100);
+        $limit = max(1, min((int) $request->query('limit', 20), 100));
         $articles = $query->paginate($limit);
 
         return response()->json([

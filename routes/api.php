@@ -18,13 +18,13 @@ use App\Http\Controllers\Api\AdminArticleController;
 |
 */
 
-Route::prefix('v1')->middleware(\App\Http\Middleware\ApiTokenAuth::class)->group(function () {
+Route::prefix('v1')->middleware(['throttle:60,1', \App\Http\Middleware\ApiTokenAuth::class])->group(function () {
     Route::get('/articles', [ArticleController::class, 'index']);
     Route::get('/articles/{slug}', [ArticleController::class, 'show']);
 });
 
 // Admin API (full CRUD, authenticated by ADMIN_API_SECRET)
-Route::prefix('admin')->middleware(\App\Http\Middleware\AdminApiAuth::class)->group(function () {
+Route::prefix('admin')->middleware(['throttle:30,1', \App\Http\Middleware\AdminApiAuth::class])->group(function () {
     Route::get('/sites', [AdminArticleController::class, 'sites']);
     Route::get('/articles', [AdminArticleController::class, 'index']);
     Route::post('/articles', [AdminArticleController::class, 'store']);
