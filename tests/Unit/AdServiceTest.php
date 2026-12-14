@@ -38,6 +38,7 @@ class AdServiceTest extends TestCase
         $this->assertEquals('2222222222', $adService->slot('in_article_1'));
         $this->assertEquals('3333333333', $adService->slot('sidebar'));
         $this->assertEquals('4444444444', $adService->slot('multiplex'));
+        $this->assertEquals('2440316331', $adService->slot('in_feed'));
     }
 
     public function test_prevents_ad_stacking_when_multiplex_active(): void

@@ -54,13 +54,13 @@ class AdInjector
 
         $wordCount = str_word_count(strip_tags($contentHtml));
 
-        // In-Article Slot 1 (Above the Fold): Inject after paragraph 2 (not immediately under title)
+        // In-Article Slot 1 (Above the Fold): Inject after paragraph 2 (eager load to improve mobile impressions/PV)
         if ($ads->hasSlot('in_article_1')) {
             $targetP1 = 2;
             $adHtml1 = view('blog.partials.ads.in-article', [
                 'publisherId' => $ads->publisherId(),
                 'slot'        => $ads->slot('in_article_1'),
-                'lazy'        => true,
+                'lazy'        => false,
                 'class'       => 'my-8',
             ])->render();
 

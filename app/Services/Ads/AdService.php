@@ -22,7 +22,7 @@ class AdService
             'display_bottom' => $this->site?->getAdSlot('display_bottom') ?: '1448394751',
             'multiplex'      => $this->site?->getAdSlot('multiplex'),
             'sidebar'        => $this->site?->getAdSlot('sidebar_sticky') ?: ($this->site?->getAdSlot('sidebar') ?: $defaultSlot),
-            'in_feed'        => $this->site?->getAdSlot('in_feed') ?: $defaultSlot,
+            'in_feed'        => $this->site?->getAdSlot('in_feed') ?: config('services.google.adsense_in_feed_slot', '2440316331'),
         ];
     }
 
