@@ -136,10 +136,11 @@ document.addEventListener('scroll',function(){
 @endphp
 
 {{-- Main Article & Desktop Sidebar Layout --}}
+<div id="reading-progress" aria-hidden="true"></div>
 <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-    <div class="flex flex-col lg:flex-row gap-8 lg:gap-12 items-start">
+    <div class="article-layout-grid">
         {{-- Main Article Content Column --}}
-        <article class="w-full lg:flex-1 lg:min-w-0 max-w-4xl">
+        <article class="article-main-col">
             {{-- Pillar & Tags --}}
             <div class="flex flex-wrap items-center gap-3 mb-4">
                 @if($article->pillar)
@@ -225,11 +226,23 @@ document.addEventListener('scroll',function(){
             @endif
 
             {{-- Article body (typography via .article-body di layout) with In-Article Ads --}}
-            <div class="article-body">
+                        @if(!empty($article->excerpt))
+            <div class="article-summary-card">
+                <div class="article-summary-label">
+                    <svg width="14" height="14" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>
+                    Ringkasan Utama
+                </div>
+                <p>{{ $article->excerpt }}</p>
+            </div>
+            @endif
+            <div class="article-body" id="articleBody">
                 <!-- google_ad_section_start -->
                 {!! $articleBodyHtml ?? $article->content_html !!}
                 <!-- google_ad_section_end -->
             </div>
+
+            {{-- Kotak CTA Kontekstual EximPedia (khusus m2b.co.id, dira.co.id, gma-world.id; morabangun.com dikecualikan) --}}
+            @include('blog.partials.eximpedia-cta', ['site' => $site, 'article' => $article, 'variant' => 'inline'])
 
             {{-- Tags Section --}}
             @if(!empty($article->tags))
@@ -317,9 +330,18 @@ document.addEventListener('scroll',function(){
     </nav>
     </article>
 
-    {{-- Desktop Sticky Sidebar (300px) --}}
-    <aside class="hidden lg:block lg:w-[320px] shrink-0">
-        <div class="sticky top-5 space-y-6">
+        {{-- Desktop Sticky Sidebar (320px) --}}
+    <aside class="article-sidebar">
+        <div class="article-sidebar-sticky">
+            {{-- Auto Table of Contents --}}
+            <nav id="toc-card" class="sidebar-card" style="display:none" aria-label="Daftar Isi">
+                <h3 class="sidebar-card-title">
+                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color:var(--color-teal,#ff5a1f)"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h12M4 18h8"/></svg>
+                    Daftar Isi
+                </h3>
+                <ol id="toc-list" class="toc-list"></ol>
+            </nav>
+
             @if($adSvc->hasSlot('sidebar'))
             <div class="p-3 bg-gray-50/80 rounded-2xl border border-gray-100 flex flex-col items-center">
                 @include('blog.partials.ads.sidebar', [
@@ -331,25 +353,44 @@ document.addEventListener('scroll',function(){
             @endif
 
             @if(isset($relatedArticles) && $relatedArticles->isNotEmpty())
-            <div class="bg-white rounded-2xl p-5 border border-gray-100 shadow-sm">
-                <h3 class="text-xs font-bold uppercase tracking-wider text-gray-400 mb-4 flex items-center gap-2 font-mono">
-                    <svg class="w-4 h-4 text-teal" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <div class="sidebar-card">
+                <h3 class="sidebar-card-title">
+                    <svg width="15" height="15" fill="none" stroke="currentColor" viewBox="0 0 24 24" style="color:var(--color-teal,#ff5a1f)">
                         <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 20H5a2 2 0 01-2-2V6a2 2 0 012-2h10a2 2 0 012 2v1m2 13a2 2 0 01-2-2V7m2 13a2 2 0 002-2V9a2 2 0 00-2-2h-2m-4-3H9M7 16h6M7 8h6v4H7V8z"/>
                     </svg>
                     Artikel Terkait
                 </h3>
-                <div class="space-y-4">
+                <div style="display:flex;flex-direction:column;gap:.85rem">
                     @foreach($relatedArticles as $related)
-                    <a href="{{ url('/blog/' . $related->slug) }}" class="group block">
-                        <h4 class="text-sm font-semibold text-gray-800 group-hover:text-teal transition-colors line-clamp-2 leading-snug">
-                            {{ $related->title }}
-                        </h4>
-                        <p class="text-xs text-gray-400 mt-1">
-                            {{ $related->published_at?->isoFormat('D MMM Y') }}
-                        </p>
+                    <a href="{{ url('/blog/' . $related->slug) }}" class="group related-item">
+                        @if($related->featured_image_url)
+                        <img src="{{ $related->featured_image_url }}" alt="{{ $related->title }}" width="64" height="48" loading="lazy" decoding="async" class="related-thumb">
+                        @endif
+                        <div style="min-width:0">
+                            <h4 class="text-sm font-semibold text-gray-800 group-hover:text-teal transition-colors line-clamp-2 leading-snug">
+                                {{ $related->title }}
+                            </h4>
+                            <p class="text-xs text-gray-400 mt-1">
+                                {{ $related->published_at?->isoFormat('D MMM Y') }}
+                            </p>
+                        </div>
                     </a>
                     @endforeach
                 </div>
+            </div>
+            @endif
+
+            {{-- Kotak CTA Sidebar EximPedia (khusus m2b.co.id, dira.co.id, gma-world.id; morabangun.com dikecualikan) --}}
+            @include('blog.partials.eximpedia-cta', ['site' => $site, 'article' => $article, 'variant' => 'sidebar'])
+
+            @if($site->whatsapp_number)
+            @php $waClean = preg_replace('/[^0-9]/', '', $site->whatsapp_number); @endphp
+            <div class="sidebar-cta">
+                <h3>Butuh Konsultasi Operasional?</h3>
+                <p>Diskusikan kebutuhan logistik, kepabeanan, atau proyek B2B Anda bersama tim {{ $site->company_name }}.</p>
+                <a href="https://wa.me/{{ $waClean }}?text={{ urlencode('Halo ' . $site->company_name . ', saya membaca artikel "' . $article->title . '" dan ingin berkonsultasi.') }}" target="_blank" rel="noopener noreferrer" class="sidebar-cta-btn">
+                    Konsultasi via WhatsApp →
+                </a>
             </div>
             @endif
         </div>
@@ -524,4 +565,56 @@ document.addEventListener('scroll',function(){
     </div>
 </section>
 @endif
+<script>
+(function(){
+  var body = document.getElementById('articleBody');
+  if (body) {
+    // Wrap tables for clean mobile horizontal scroll
+    body.querySelectorAll('table').forEach(function(t){
+      if (!t.parentElement.classList.contains('table-scroll')) {
+        var w = document.createElement('div');
+        w.className = 'table-scroll';
+        t.parentNode.insertBefore(w, t);
+        w.appendChild(t);
+      }
+    });
+    // Build auto Table of Contents from H2 headings
+    var h2s = body.querySelectorAll('h2');
+    var tocCard = document.getElementById('toc-card');
+    var tocList = document.getElementById('toc-list');
+    if (tocCard && tocList && h2s.length >= 2) {
+      var links = [];
+      h2s.forEach(function(h, idx){
+        if (!h.id) h.id = 'bagian-' + (idx + 1);
+        var li = document.createElement('li');
+        var a = document.createElement('a');
+        a.href = '#' + h.id;
+        a.textContent = h.textContent.trim();
+        li.appendChild(a);
+        tocList.appendChild(li);
+        links.push({ id: h.id, el: h, a: a });
+      });
+      tocCard.style.display = 'block';
+      window.addEventListener('scroll', function(){
+        var pos = window.scrollY + 130;
+        var current = links[0];
+        for (var i = 0; i < links.length; i++) {
+          if (links[i].el.offsetTop <= pos) current = links[i];
+        }
+        links.forEach(function(item){ item.a.classList.toggle('active', item === current); });
+      }, { passive: true });
+    }
+  }
+  // Reading progress bar
+  var bar = document.getElementById('reading-progress');
+  if (bar && body) {
+    window.addEventListener('scroll', function(){
+      var rect = body.getBoundingClientRect();
+      var total = Math.max(1, body.offsetHeight - window.innerHeight * 0.6);
+      var pct = Math.min(100, Math.max(0, (-rect.top / total) * 100));
+      bar.style.width = pct + '%';
+    }, { passive: true });
+  }
+})();
+</script>
 @endsection
